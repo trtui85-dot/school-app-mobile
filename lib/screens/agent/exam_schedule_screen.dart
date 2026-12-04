@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
+import 'dart:ui' as ui;
+import 'package:flutter/rendering.dart';
+import 'package:gal/gal.dart';
 
 import '../../core/api_client.dart';
 import '../../core/l10n.dart';
 import '../../core/theme.dart';
 import '../../core/utils.dart';
 import '../../widgets/ui.dart';
+import '../../widgets/toast.dart';
 
 class ExamScheduleScreen extends StatefulWidget {
   const ExamScheduleScreen({super.key});
@@ -16,6 +20,8 @@ class _ExamScheduleScreenState extends State<ExamScheduleScreen> {
   List<Map<String, dynamic>>? _sections;
   Map<String, dynamic>? _selected;
   List<Map<String, dynamic>> _schedules = [];
+  final _tableKey = GlobalKey();
+  bool _saving = false;
 
   @override
   void initState() { super.initState(); _loadSections(); }
@@ -60,11 +66,12 @@ class _ExamScheduleScreenState extends State<ExamScheduleScreen> {
     padding: const EdgeInsets.all(16),
     children: [
       TextButton.icon(onPressed: () => setState(() => _selected = null), icon: const Icon(Icons.arrow_back), label: Text(tr('تغيير القسم'))),
+      Align(alignment: Alignment.centerLeft, child: TextButton.icon(onPressed: _download, icon: const Icon(Icons.download_outlined), label: Text(tr('تحميل الجدول')))),
       if (_schedules.isEmpty) AppCard(child: AppEmpty(title: tr('لا يوجد جدول امتحان متاح لهذا القسم'))),
       ..._schedules.map((schedule) => AppCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(asStr(schedule['title']), style: AppText.h2),
         const SizedBox(height: 10),
-        _examTable(asMapList(schedule['entries'])),
+        RepaintBoundary(key: _tableKey, child: _examTable(asMapList(schedule['entries']))),
       ]))),
     ],
   );
@@ -78,10 +85,8 @@ class _ExamScheduleScreenState extends State<ExamScheduleScreen> {
       subjects.putIfAbsent(key, () => []).add(asStr(entry['subject']));
     }
     final keys = columns.keys.toList();
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: Table(
-        defaultColumnWidth: const FixedColumnWidth(130),
+    return Table(
+        defaultColumnWidth: const FlexColumnWidth(),
         border: TableBorder.all(color: AppColors.zinc200),
         children: [
           TableRow(children: keys.map((key) {
@@ -98,7 +103,23 @@ class _ExamScheduleScreenState extends State<ExamScheduleScreen> {
             ]),
           )).toList()),
         ],
-      ),
-    );
+      );
+  }
+
+  Future<void> _download() async {
+    if (_saving) return;
+    setState(() => _saving = true);
+    try {
+      final boundary = _tableKey.currentContext?.findRenderObject() as RenderRepaintBoundary?;
+      if (boundary == null) return;
+      final image = await boundary.toImage(pixelRatio: 3);
+      final data = await image.toByteData(format: ui.ImageByteFormat.png);
+      if (data == null) return;
+      if (!await Gal.hasAccess()) await Gal.requestAccess();
+      await Gal.putImageBytes(data.buffer.asUint8List(), name: 'exam-schedule-${DateTime.now().millisecondsSinceEpoch}');
+      if (mounted) showToast(context, tr('تم حفظ الجدول في المعرض'));
+    } catch (_) {
+      if (mounted) showToast(context, tr('تعذر حفظ الصورة'), type: ToastType.error);
+    } finally { if (mounted) setState(() => _saving = false); }
   }
 }
