@@ -81,8 +81,8 @@ class _GuestShellState extends State<GuestShell> {
               child: SizedBox(
                 width: 300,
                 child: AppButton(
-                  text: tr('جدول امتحان الفصل الأول'),
-                  variant: AppButtonVariant.success,
+                  text: tr('جدول الامتحان'),
+                  variant: AppButtonVariant.primary,
                   expand: true,
                   onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ExamScheduleScreen())),
                 ),
