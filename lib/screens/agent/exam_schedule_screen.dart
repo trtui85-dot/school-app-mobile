@@ -64,15 +64,36 @@ class _ExamScheduleScreenState extends State<ExamScheduleScreen> {
       ..._schedules.map((schedule) => AppCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(asStr(schedule['title']), style: AppText.h2),
         const SizedBox(height: 10),
-        ...asMapList(schedule['entries']).map((entry) => Padding(
-          padding: const EdgeInsets.symmetric(vertical: 7),
-          child: Row(children: [
-            SizedBox(width: 82, child: Text(asStr(entry['day']), style: AppText.label)),
-            Expanded(child: Text(asStr(entry['date']), style: AppText.small)),
-            Expanded(flex: 2, child: Text(asStr(entry['subject']), style: AppText.title)),
-          ]),
-        )),
+        _examTable(asMapList(schedule['entries'])),
       ]))),
     ],
   );
+
+  Widget _examTable(List<Map<String, dynamic>> entries) {
+    final columns = <String, Map<String, dynamic>>{};
+    final subjects = <String, List<String>>{};
+    for (final entry in entries) {
+      final key = '${asStr(entry['day'])}|${asStr(entry['date'])}';
+      columns[key] = entry;
+      subjects.putIfAbsent(key, () => []).add(asStr(entry['subject']));
+    }
+    final keys = columns.keys.toList();
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Table(
+        defaultColumnWidth: const FixedColumnWidth(130),
+        border: TableBorder.all(color: AppColors.zinc200),
+        children: [
+          TableRow(children: keys.map((key) {
+            final entry = columns[key]!;
+            return Padding(padding: const EdgeInsets.all(8), child: Text('${asStr(entry['day'])}\n${asStr(entry['date'])}', textAlign: TextAlign.center, style: AppText.label));
+          }).toList()),
+          TableRow(children: keys.map((key) => Padding(
+            padding: const EdgeInsets.all(8),
+            child: Column(children: subjects[key]!.map((subject) => Padding(padding: const EdgeInsets.symmetric(vertical: 5), child: Text(subject, textAlign: TextAlign.center, style: AppText.title))).toList()),
+          )).toList()),
+        ],
+      ),
+    );
+  }
 }
