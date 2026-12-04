@@ -90,7 +90,12 @@ class _ExamScheduleScreenState extends State<ExamScheduleScreen> {
           }).toList()),
           TableRow(children: keys.map((key) => Padding(
             padding: const EdgeInsets.all(8),
-            child: Column(children: subjects[key]!.map((subject) => Padding(padding: const EdgeInsets.symmetric(vertical: 5), child: Text(subject, textAlign: TextAlign.center, style: AppText.title))).toList()),
+            child: Column(children: [
+              for (var i = 0; i < subjects[key]!.length; i++) ...[
+                Padding(padding: const EdgeInsets.symmetric(vertical: 7), child: Text(subjects[key]![i], textAlign: TextAlign.center, style: AppText.title)),
+                if (i < subjects[key]!.length - 1) const Divider(height: 1, color: AppColors.zinc200),
+              ],
+            ]),
           )).toList()),
         ],
       ),
