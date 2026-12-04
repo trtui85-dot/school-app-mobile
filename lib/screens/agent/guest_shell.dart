@@ -11,6 +11,7 @@ import '../../widgets/logo.dart';
 import '../../widgets/ui.dart';
 import '../auth/login_screen.dart';
 import 'timetable_screen.dart';
+import 'exam_schedule_screen.dart';
 
 class GuestShell extends StatefulWidget {
   const GuestShell({super.key});
@@ -72,6 +73,18 @@ class _GuestShellState extends State<GuestShell> {
                     context,
                     MaterialPageRoute(builder: (_) => const TimetableScreen()),
                   ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+            Center(
+              child: SizedBox(
+                width: 300,
+                child: AppButton(
+                  text: tr('جدول امتحان الفصل الأول'),
+                  variant: AppButtonVariant.success,
+                  expand: true,
+                  onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ExamScheduleScreen())),
                 ),
               ),
             ),
