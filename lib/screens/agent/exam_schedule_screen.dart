@@ -80,9 +80,14 @@ class _ExamScheduleScreenState extends State<ExamScheduleScreen> {
     final columns = <String, Map<String, dynamic>>{};
     final subjects = <String, List<String>>{};
     for (final entry in entries) {
-      final key = '${asStr(entry['day'])}|${asStr(entry['date'])}';
-      columns[key] = entry;
-      subjects.putIfAbsent(key, () => []).add(asStr(entry['subject']));
+      final date = asStr(entry['date']).trim();
+      final day = asStr(entry['day']).trim();
+      final key = date.isNotEmpty ? date : day;
+      final subject = asStr(entry['subject']).trim();
+      if (key.isEmpty || subject.isEmpty) continue;
+      columns.putIfAbsent(key, () => entry);
+      final list = subjects.putIfAbsent(key, () => <String>[]);
+      if (!list.contains(subject)) list.add(subject);
     }
     final keys = columns.keys.toList();
     return Table(
