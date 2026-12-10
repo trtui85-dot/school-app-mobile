@@ -181,6 +181,17 @@ class _GuestShellState extends State<GuestShell> {
     ),
   );
 
+  Widget _quickButton(
+    BuildContext context,
+    IconData icon,
+    String label,
+    VoidCallback? onPressed,
+  ) => OutlinedButton.icon(
+    onPressed: onPressed,
+    icon: Icon(icon, size: 19),
+    label: Text(label, textAlign: TextAlign.center),
+  );
+
   static Future<void> _showLoginRequired(BuildContext context) async {
     final goToLogin = await showDialog<bool>(
       context: context,
