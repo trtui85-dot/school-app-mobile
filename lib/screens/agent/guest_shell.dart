@@ -102,45 +102,47 @@ class _GuestShellState extends State<GuestShell> {
             const SizedBox(height: 20),
             Text(tr('الوصول السريع'), style: AppText.h2),
             const SizedBox(height: 10),
-            GridView.count(
-              crossAxisCount: 2,
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              mainAxisSpacing: 10,
-              crossAxisSpacing: 10,
-              childAspectRatio: 2.5,
-              children: [
-                _quickButton(
-                  context,
-                  Icons.login,
-                  tr('تسجيل الدخول'),
-                  () => Navigator.push(
+            if (false) ...[
+              GridView.count(
+                crossAxisCount: 2,
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                mainAxisSpacing: 10,
+                crossAxisSpacing: 10,
+                childAspectRatio: 2.5,
+                children: [
+                  _quickButton(
                     context,
-                    MaterialPageRoute(builder: (_) => const LoginScreen()),
+                    Icons.login,
+                    tr('تسجيل الدخول'),
+                    () => Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (_) => const LoginScreen()),
+                    ),
                   ),
-                ),
-                _quickButton(
-                  context,
-                  Icons.phone_outlined,
-                  tr('الاتصال بالإدارة'),
-                  _adminPhone == null
-                      ? null
-                      : () => launchUrl(Uri.parse('tel:$_adminPhone')),
-                ),
-                _quickButton(
-                  context,
-                  Icons.notifications_none,
-                  tr('الإشعارات'),
-                  () => _showLoginRequired(context),
-                ),
-                _quickButton(
-                  context,
-                  Icons.chat_bubble_outline,
-                  tr('الشكاوى'),
-                  () => _showLoginRequired(context),
-                ),
-              ],
-            ),
+                  _quickButton(
+                    context,
+                    Icons.phone_outlined,
+                    tr('الاتصال بالإدارة'),
+                    _adminPhone == null
+                        ? null
+                        : () => launchUrl(Uri.parse('tel:$_adminPhone')),
+                  ),
+                  _quickButton(
+                    context,
+                    Icons.notifications_none,
+                    tr('الإشعارات'),
+                    () => _showLoginRequired(context),
+                  ),
+                  _quickButton(
+                    context,
+                    Icons.chat_bubble_outline,
+                    tr('الشكاوى'),
+                    () => _showLoginRequired(context),
+                  ),
+                ],
+              ),
+            ],
           ],
         ),
       ),
@@ -177,17 +179,6 @@ class _GuestShellState extends State<GuestShell> {
         },
       ),
     ),
-  );
-
-  Widget _quickButton(
-    BuildContext context,
-    IconData icon,
-    String label,
-    VoidCallback? onPressed,
-  ) => OutlinedButton.icon(
-    onPressed: onPressed,
-    icon: Icon(icon, size: 19),
-    label: Text(label, textAlign: TextAlign.center),
   );
 
   static Future<void> _showLoginRequired(BuildContext context) async {
