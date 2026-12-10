@@ -19,6 +19,7 @@ class ExamScheduleScreen extends StatefulWidget {
 class _ExamScheduleScreenState extends State<ExamScheduleScreen> {
   List<Map<String, dynamic>>? _sections;
   Map<String, dynamic>? _selected;
+  String? _category;
   List<Map<String, dynamic>> _schedules = [];
   final _tableKey = GlobalKey();
   bool _saving = false;
@@ -43,12 +44,26 @@ class _ExamScheduleScreenState extends State<ExamScheduleScreen> {
     body: _selected == null ? _picker() : _results(),
   );
 
-  Widget _picker() => _sections == null ? const AppSpinner() : ListView(
+  Widget _picker() => _sections == null ? const AppSpinner() : _category == null ? _categoryPicker() : _sectionPicker();
+
+  Widget _categoryPicker() => ListView(
+    padding: const EdgeInsets.all(16),
+    children: [
+      Text('اختر المرحلة التعليمية', style: AppText.h2),
+      const SizedBox(height: 14),
+      for (final category in ['ثانوية', 'إعدادية', 'ابتدائية']) Padding(
+        padding: const EdgeInsets.only(bottom: 10),
+        child: AppCard(padding: EdgeInsets.zero, child: InkWell(onTap: () => setState(() => _category = category), child: Padding(padding: const EdgeInsets.all(16), child: Row(children: [const Icon(Icons.school_outlined, color: AppColors.ok), const SizedBox(width: 12), Expanded(child: Text(category, style: AppText.title)), const Icon(Icons.chevron_left, color: AppColors.zinc400)])))),
+      ),
+    ],
+  );
+
+  Widget _sectionPicker() => ListView(
     padding: const EdgeInsets.all(16),
     children: [
       Text(tr('اختر قسمك لعرض جدول الامتحان'), style: AppText.h2),
       const SizedBox(height: 14),
-      ..._sections!.map((section) => Padding(
+      ..._sections!.where((section) => asStr(section['category']) == _category).map((section) => Padding(
         padding: const EdgeInsets.only(bottom: 10),
         child: AppCard(padding: EdgeInsets.zero, child: InkWell(
           onTap: () => _select(section),
