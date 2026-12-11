@@ -107,11 +107,14 @@ class _AdminShellState extends State<AdminShell> {
     final moreItems = allowed.where((i) => !mainKeys.contains(i.key)).toList();
 
     final orderedKeys = allowed.map((i) => i.key).toList();
-    final children = [
-      for (final k in orderedKeys)
-        if (_visited.contains(k)) _screen(k),
+    final visibleKeys = <String>[
+      for (final key in orderedKeys)
+        if (_visited.contains(key) || key == current) key,
     ];
-    final index = orderedKeys.indexOf(current).clamp(0, children.length - 1);
+    final children = [
+      for (final k in visibleKeys) _screen(k),
+    ];
+    final index = visibleKeys.indexOf(current).clamp(0, children.length - 1);
 
     final barItems = <IOSNavItem>[
       for (final it in mainItems)

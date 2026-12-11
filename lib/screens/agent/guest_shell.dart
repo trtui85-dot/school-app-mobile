@@ -100,8 +100,6 @@ class _GuestShellState extends State<GuestShell> {
               ),
             ),
             const SizedBox(height: 20),
-            Text(tr('الوصول السريع'), style: AppText.h2),
-            const SizedBox(height: 10),
             if (false) ...[
               GridView.count(
                 crossAxisCount: 2,

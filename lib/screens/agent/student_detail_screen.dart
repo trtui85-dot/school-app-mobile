@@ -10,6 +10,7 @@ import '../../widgets/timetable_card.dart';
 import '../../widgets/toast.dart';
 import '../../widgets/ui.dart';
 import 'pay_screen.dart';
+import 'exam_schedule_screen.dart';
 
 class StudentDetailScreen extends StatefulWidget {
   final int id;
@@ -514,7 +515,7 @@ class _StudentDetailScreenState extends State<StudentDetailScreen> {
   }
 
   Widget _exams(Map<String, dynamic> student) {
-    final hasUrl = _examsUrl.isNotEmpty;
+    final hasUrl = true;
     return AppCard(
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 8),
@@ -535,7 +536,7 @@ class _StudentDetailScreenState extends State<StudentDetailScreen> {
                   const SizedBox(height: 4),
                   Text(tr('عرض الجدول والامتحانات'), style: ar(12, FontWeight.w400, AppColors.zinc500)),
                   const SizedBox(height: 16),
-                  AppButton(text: tr('عرض الجدول والامتحانات'), expand: true, onPressed: () => _openUrl('exams')),
+                  AppButton(text: tr('عرض الجدول والامتحانات'), expand: true, onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => ExamScheduleScreen(initialSection: student['section'] == null ? null : asMap(student['section']))))),
                 ],
               )
             : Column(

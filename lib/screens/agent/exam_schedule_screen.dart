@@ -11,7 +11,8 @@ import '../../widgets/ui.dart';
 import '../../widgets/toast.dart';
 
 class ExamScheduleScreen extends StatefulWidget {
-  const ExamScheduleScreen({super.key});
+  final Map<String, dynamic>? initialSection;
+  const ExamScheduleScreen({super.key, this.initialSection});
   @override
   State<ExamScheduleScreen> createState() => _ExamScheduleScreenState();
 }
@@ -27,7 +28,11 @@ class _ExamScheduleScreenState extends State<ExamScheduleScreen> {
   @override
   void initState() {
     super.initState();
-    _loadSections();
+    if (widget.initialSection != null) {
+      _select(widget.initialSection!);
+    } else {
+      _loadSections();
+    }
   }
 
   Future<void> _loadSections() async {
